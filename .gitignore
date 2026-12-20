@@ -1,0 +1,15 @@
+# secretos y datos locales: nunca al repositorio
+.env
+data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# editor / sistema
+.idea/
+.vscode/
+.DS_Store

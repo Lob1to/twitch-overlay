@@ -1,0 +1,74 @@
+/* Estilo compartido por todos los widgets (overlay y vista previa del admin). */
+@font-face { font-family: "Nunito"; font-weight: 800; font-display: swap;
+  src: url("/static/fonts/nunito-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 900; font-display: swap;
+  src: url("/static/fonts/nunito-latin-900-normal.woff2") format("woff2"); }
+
+:root { --sk-font: "Nunito", "Segoe UI", system-ui, sans-serif; }
+
+.sk-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: visible; }
+.sk-host { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+
+/* ---- contenido libre: texto o imagen personalizada ---- */
+.sk-custom { display: inline-block; font-family: var(--sk-font); user-select: none; }
+.sk-custom__text { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 800; line-height: 1.2; }
+.sk-custom__image { display: block; object-fit: contain; }
+
+/* ---- tarjeta: título + píldora + icono (el diseño de la meta) ---- */
+.sk-card {
+  --label-bg: #e3a9f7; --label-text: #2b1f55; --panel-bg: #25284d; --panel-text: #fff;
+  --progress: rgba(227,169,247,.38); --icon-bg: #25284d; --icon: 104px;
+  display: flex; align-items: center; gap: .8em;
+  font-family: var(--sk-font); font-size: 18px; white-space: nowrap; user-select: none;
+}
+.sk-card.is-left { flex-direction: row-reverse; }
+.sk-body { display: flex; flex-direction: column; align-items: flex-end; gap: .45em; min-width: 0; }
+.sk-card.is-left .sk-body { align-items: flex-start; }
+
+.sk-label {
+  background: var(--label-bg); color: var(--label-text);
+  font-weight: 900; text-transform: uppercase; letter-spacing: .03em; line-height: 1.1;
+  padding: .38em 1.3em; border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(24,16,56,.28), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.sk-pill {
+  position: relative; overflow: hidden; max-width: 760px;
+  background: var(--panel-bg); color: var(--panel-text);
+  font-weight: 800; line-height: 1.15; padding: .42em 1.15em; border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(24,16,56,.3);
+}
+.sk-pill__fill {
+  position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--progress);
+  transition: width .7s cubic-bezier(.22, 1, .36, 1);
+}
+.sk-pill__text { position: relative; display: block; overflow: hidden; text-overflow: ellipsis; }
+.sk-icon {
+  flex: none; width: var(--icon); height: var(--icon); border-radius: calc(var(--icon) * .22);
+  background: var(--icon-bg); display: grid; place-items: center;
+  box-shadow: 0 6px 18px rgba(24,16,56,.34), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.sk-icon img { width: 56%; height: 56%; object-fit: contain; display: block; }
+
+/* meta cumplida: el relleno toma el color del título y la píldora brilla */
+.sk-card.is-complete .sk-pill { box-shadow: 0 0 0 2px var(--label-bg), 0 0 20px var(--label-bg); }
+.sk-card.is-complete .sk-pill__fill { background: var(--label-bg); opacity: .5; }
+
+/* ---- animaciones ---- */
+@keyframes sk-bump { 0% { transform: scale(1); } 35% { transform: scale(1.09); } 100% { transform: scale(1); } }
+.sk-bump { animation: sk-bump .45s ease-out; }
+
+@keyframes sk-slide-in  { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: none; } }
+@keyframes sk-slide-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-60px); } }
+@keyframes sk-pop-in    { 0% { opacity: 0; transform: scale(.5); } 70% { transform: scale(1.07); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes sk-pop-out   { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.6); } }
+@keyframes sk-fade-in   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sk-fade-out  { from { opacity: 1; } to { opacity: 0; } }
+
+.sk-card.anim-slide-in  { animation: sk-slide-in .55s cubic-bezier(.22,1,.36,1) both; }
+.sk-card.anim-slide-out { animation: sk-slide-out .45s ease-in both; }
+.sk-card.anim-pop-in    { animation: sk-pop-in .55s cubic-bezier(.34,1.56,.64,1) both; transform-origin: left center; }
+.sk-card.anim-pop-out   { animation: sk-pop-out .4s ease-in both; transform-origin: left center; }
+.sk-card.anim-fade-in   { animation: sk-fade-in .5s ease-out both; }
+.sk-card.anim-fade-out  { animation: sk-fade-out .45s ease-in both; }
+.sk-card.is-ghost { opacity: .38; }
+.sk-card.is-hidden { visibility: hidden; }

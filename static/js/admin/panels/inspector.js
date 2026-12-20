@@ -1,0 +1,133 @@
+import { h, clear } from "../../core/dom.js";
+
+const SAVE_DELAY_MS = 180;
+
+export default {
+  id: "inspector", title: "Propiedades", slot: "right", order: 10,
+  mount(el, ctx) {
+    const { store, registry, editors, send, toast } = ctx;
+    const pending = new Map();   // widget id -> { patch, prev, timer }
+    let form = null;             // { id, controls: [{key, row, editor}], props: {...} }
+
+    // ---------- guardado: cambio local inmediato (vista previa) + envío con pausa ----------
+    function save(id, patch) {
+      const w = store.widgets.get(id);
+      if (!w) return;
+      const p = pending.get(id) || { patch: {}, prev: {}, timer: 0 };
+      for (const [key, value] of Object.entries(patch)) {
+        if (key === "config") {
+          for (const [ck, cv] of Object.entries(value)) {
+            p.prev.config ??= {};
+            if (!(ck in p.prev.config)) p.prev.config[ck] = w.config[ck];
+            p.patch.config = { ...p.patch.config, [ck]: cv };
+          }
+        } else {
+          if (!(key in p.prev)) p.prev[key] = w[key];
+          p.patch[key] = value;
+        }
+      }
+      store.patchLocal(id, patch);
+      clearTimeout(p.timer);
+      p.timer = setTimeout(() => flush(id), SAVE_DELAY_MS);
+      pending.set(id, p);
+    }
+
+    async function flush(id) {
+      const p = pending.get(id);
+      if (!p) return;
+      pending.delete(id);
+      const result = await send("widget.update", { id, ...p.patch });
+      if (!result && store.widgets.has(id)) {      // el servidor lo rechazó: volver al valor anterior
+        store.patchLocal(id, p.prev);
+        if (form?.id === id) form.refresh();
+      }
+    }
+
+    // ---------- construcción del formulario ----------
+    function numberInput(label, value, onInput, attrs = {}) {
+      const input = h("input", { type: "number", step: "any", value, ...attrs });
+      input.addEventListener("input", () => { const n = parseFloat(input.value); if (!Number.isNaN(n)) onInput(n); });
+      return { input, el: h("label", {}, label, input) };
+    }
+
+    function build(widget) {
+      const type = store.typeOf(widget);
+      const def = registry.get(widget.type);
+      const id = widget.id;
+      const controls = [];
+
+      // --- cabecera: nombre, posición, escala, capa ---
+      const name = h("input", { type: "text", value: widget.name });
+      name.addEventListener("input", () => name.value.trim() && save(id, { name: name.value }));
+      const px = numberInput("X", widget.x, (n) => save(id, { x: n }));
+      const py = numberInput("Y", widget.y, (n) => save(id, { y: n }));
+      const sc = numberInput("Escala", widget.scale, (n) => save(id, { scale: n }), { min: 0.1, max: 6, step: 0.05 });
+      const zi = numberInput("Capa", widget.z_index, (n) => save(id, { z_index: n }), { step: 1 });
+      const visible = h("input", { type: "checkbox", checked: widget.visible, onchange: () => save(id, { visible: visible.checked }) });
+
+      const actions = (def?.actions || []).map((a) =>
+        h("button", { class: "btn", type: "button", onclick: () => a.run({ send, toast, store }, store.widgets.get(id)) }, a.label));
+      const duplicate = h("button", { class: "btn", type: "button", onclick: async () => {
+        const w = store.widgets.get(id);
+        const copy = await send("widget.create", { type: w.type, name: `${w.name} (copia)`, x: w.x + 30, y: w.y + 30, config: w.config });
+        if (copy) store.select(copy.id);
+      } }, "Duplicar");
+      const remove = h("button", { class: "btn btn--danger", type: "button", onclick: () => {
+        const w = store.widgets.get(id);
+        if (confirm(`¿Eliminar el widget «${w.name}»?`)) send("widget.delete", { id });
+      } }, "Eliminar");
+
+      const root = h("div", {},
+        h("div", { class: "field" }, h("label", {}, `${type?.label || widget.type}`), name),
+        h("div", { class: "pos" }, px.el, py.el, sc.el, zi.el),
+        h("div", { class: "field field--inline" }, h("label", {}, "Visible en el overlay"), visible),
+        h("div", { class: "row", style: { flexWrap: "wrap", marginTop: "8px" } }, ...actions, duplicate, remove));
+
+      // --- campos propios del tipo de widget, agrupados ---
+      let group = null;
+      for (const spec of type?.fields || []) {
+        const module = editors.get(spec.kind);
+        if (!module) { console.warn(`[inspector] no hay editor para campos "${spec.kind}"`); continue; }
+        if (spec.group !== group) { group = spec.group; root.append(h("div", { class: "group" }, group)); }
+        const editor = module.render({ spec, value: widget.config[spec.key], ctx, onChange: (v) => save(id, { config: { [spec.key]: v } }) });
+        const label = h("label", {}, spec.label);
+        const row = h("div", { class: `field${module.inline ? " field--inline" : ""}` }, label, editor.el, spec.help && h("span", { class: "help" }, spec.help));
+        root.append(row);
+        controls.push({ key: spec.key, row, editor });
+      }
+
+      // Sincroniza los controles con el estado actual (p. ej. otro admin cambió algo), sin pisar lo que se está escribiendo.
+      const refresh = () => {
+        const w = store.widgets.get(id);
+        if (!w) return;
+        const idle = (node) => !node.contains(document.activeElement);
+        if (idle(name)) name.value = w.name;
+        if (idle(px.input)) px.input.value = w.x;
+        if (idle(py.input)) py.input.value = w.y;
+        if (idle(sc.input)) sc.input.value = w.scale;
+        if (idle(zi.input)) zi.input.value = w.z_index;
+        visible.checked = w.visible;
+        for (const c of controls) if (idle(c.row)) c.editor.set?.(w.config[c.key]);
+      };
+      return { id, root, refresh };
+    }
+
+    function render() {
+      form = null;
+      clear(el);
+      const widget = store.widgets.get(store.selectedId);
+      if (!widget) {
+        el.append(h("div", { class: "empty" }, "Selecciona un widget en el escenario o en la lista para editarlo."));
+        return;
+      }
+      form = build(widget);
+      el.append(form.root);
+    }
+
+    store.on("selection", render);
+    store.on("snapshot", render);
+    store.on("widget:deleted", (id) => { if (form?.id === id) render(); });
+    store.on("widget:updated", (w) => { if (form?.id === w.id) form.refresh(); });
+    render();
+  },
+};

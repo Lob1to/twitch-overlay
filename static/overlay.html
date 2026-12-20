@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Overlay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/css/widgets.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    #viewport { position: fixed; inset: 0; }
+    #debug-dot { position: fixed; right: 8px; bottom: 8px; width: 10px; height: 10px; border-radius: 50%; background: #c33; z-index: 9999; }
+    #debug-dot.on { background: #3c6; }
+  </style>
+</head>
+<body>
+  <div id="viewport"></div>
+  <div id="debug-dot" hidden></div>
+  <script type="module" src="/static/js/overlay/main.js"></script>
+</body>
+</html>
