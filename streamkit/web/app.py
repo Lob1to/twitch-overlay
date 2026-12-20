@@ -118,6 +118,10 @@ def create_app() -> FastAPI:
     async def admin_page():
         return FileResponse(settings.static_dir / "admin.html", headers={"Cache-Control": "no-cache"})
 
+    @app.get("/admin/designs", include_in_schema=False)
+    async def designs_page():
+        return FileResponse(settings.static_dir / "designs.html", headers={"Cache-Control": "no-cache"})
+
     @app.get("/overlay", include_in_schema=False)
     async def overlay_page():
         return FileResponse(settings.static_dir / "overlay.html", headers={"Cache-Control": "no-cache"})

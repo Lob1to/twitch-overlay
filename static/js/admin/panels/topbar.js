@@ -52,6 +52,7 @@ export default {
     el.append(
       h("span", { class: "brand" }, "Overlay ", h("b", {}, "Studio")),
       conn, twitch, actions, h("span", { class: "spacer" }),
+      h("a", { class: "btn btn--small", href: "/admin/designs", title: "Crear y editar los diseños de las alertas" }, "🎨 Editor de diseños"),
       h("a", { class: "btn btn--small", href: "/overlay?bg=%232a6b6b&debug", target: "_blank" }, "Abrir overlay ↗"),
       h("button", { class: "btn btn--small btn--primary", type: "button", onclick: copyOverlay, title: "Pégala en OBS como «Fuente de navegador» de 1920×1080" }, "Copiar URL para OBS"),
     );

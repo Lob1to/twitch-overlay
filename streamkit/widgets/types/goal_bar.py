@@ -27,8 +27,8 @@ widget_types.register(
             FieldSpec("panel_text", "Texto del contador", "color", "#ffffff", group="Colores"),
             FieldSpec("progress_color", "Color del progreso", "color", "rgba(227,169,247,0.38)", group="Colores"),
             FieldSpec("icon_bg", "Fondo del icono", "color", "#25284d", group="Colores"),
-            FieldSpec("font_size", "Tamaño de texto", "number", 18, min=10, max=60, step=1, group="Estilo"),
-            FieldSpec("icon_size", "Tamaño del icono", "number", 104, min=40, max=300, step=2, group="Estilo"),
+            FieldSpec("font_size", "Tamaño de texto", "number", 18, min=10, max=60, step=1, group="Estilo", unit="px"),
+            FieldSpec("icon_size", "Tamaño del icono", "number", 104, min=40, max=300, step=2, group="Estilo", unit="px"),
         ),
         presets=(
             Preset("bits", "Meta de bits", "Meta de bits",

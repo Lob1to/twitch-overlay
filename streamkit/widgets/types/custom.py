@@ -14,9 +14,9 @@ widget_types.register(
             FieldSpec("text", "Texto", "textarea", "Escribe tu texto", group="Contenido"),
             FieldSpec("image", "Imagen", "image", "", group="Contenido"),
             FieldSpec("text_color", "Color del texto", "color", "#ffffff", group="Estilo"),
-            FieldSpec("font_size", "Tamaño del texto", "number", 48, min=8, max=240, step=1, group="Estilo"),
-            FieldSpec("image_width", "Ancho de imagen (px)", "number", 320, min=16, max=1920, step=8, group="Estilo"),
-            FieldSpec("image_height", "Alto de imagen (px)", "number", 240, min=16, max=1080, step=8, group="Estilo"),
+            FieldSpec("font_size", "Tamaño del texto", "number", 48, min=8, max=240, step=1, group="Estilo", unit="px"),
+            FieldSpec("image_width", "Ancho de imagen (px)", "number", 320, min=16, max=1920, step=8, group="Estilo", unit="px"),
+            FieldSpec("image_height", "Alto de imagen (px)", "number", 240, min=16, max=1080, step=8, group="Estilo", unit="px"),
         ),
         presets=(
             Preset("text", "Texto personalizado", "Texto personalizado", {"mode": "text"}),

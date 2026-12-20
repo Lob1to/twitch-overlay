@@ -72,3 +72,19 @@
 .sk-card.anim-fade-out  { animation: sk-fade-out .45s ease-in both; }
 .sk-card.is-ghost { opacity: .38; }
 .sk-card.is-hidden { visibility: hidden; }
+
+/* ---- diseños de alerta (editor de diseños): lienzo con capas absolutas ---- */
+.sk-design { position: relative; font-family: var(--sk-font); user-select: none; white-space: normal; }
+.sk-layer { position: absolute; box-sizing: border-box; }
+.sk-layer--image img { display: block; width: 100%; height: 100%; }
+.sk-layer--text { display: flex; }
+.sk-text { flex: none; overflow-wrap: anywhere; font-synthesis: weight; }
+.sk-layer--image.is-empty { outline: 2px dashed rgba(255,255,255,.55); outline-offset: -2px; background: rgba(255,255,255,.08); }
+.sk-design.is-ghost { opacity: .38; }
+.sk-design.is-hidden { visibility: hidden; }
+.sk-design.anim-slide-in  { animation: sk-slide-in .55s cubic-bezier(.22,1,.36,1) both; }
+.sk-design.anim-slide-out { animation: sk-slide-out .45s ease-in both; }
+.sk-design.anim-pop-in    { animation: sk-pop-in .55s cubic-bezier(.34,1.56,.64,1) both; transform-origin: center; }
+.sk-design.anim-pop-out   { animation: sk-pop-out .4s ease-in both; transform-origin: center; }
+.sk-design.anim-fade-in   { animation: sk-fade-in .5s ease-out both; }
+.sk-design.anim-fade-out  { animation: sk-fade-out .45s ease-in both; }

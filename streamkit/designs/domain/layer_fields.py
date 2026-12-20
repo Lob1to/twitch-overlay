@@ -20,11 +20,11 @@ def geometry(**defaults: Any) -> tuple[FieldSpec, ...]:
     d = lambda key, fallback: defaults.get(key, fallback)  # noqa: E731
     return (
         FieldSpec("name", "Nombre", "text", d("name", ""), group="Capa"),
-        FieldSpec("x", "X", "number", d("x", 0), min=POSITION_MIN, max=POSITION_MAX, step=1, group="Posición"),
-        FieldSpec("y", "Y", "number", d("y", 0), min=POSITION_MIN, max=POSITION_MAX, step=1, group="Posición"),
-        FieldSpec("width", "Ancho", "number", d("width", 200), min=1, max=SIZE_MAX, step=1, group="Posición"),
-        FieldSpec("height", "Alto", "number", d("height", 100), min=1, max=SIZE_MAX, step=1, group="Posición"),
-        FieldSpec("rotation", "Rotación", "number", d("rotation", 0), min=-360, max=360, step=1, group="Posición"),
+        FieldSpec("x", "X", "number", d("x", 0), min=POSITION_MIN, max=POSITION_MAX, step=1, group="Posición", unit="px"),
+        FieldSpec("y", "Y", "number", d("y", 0), min=POSITION_MIN, max=POSITION_MAX, step=1, group="Posición", unit="px"),
+        FieldSpec("width", "Ancho", "number", d("width", 200), min=1, max=SIZE_MAX, step=1, group="Posición", unit="px"),
+        FieldSpec("height", "Alto", "number", d("height", 100), min=1, max=SIZE_MAX, step=1, group="Posición", unit="px"),
+        FieldSpec("rotation", "Rotación", "number", d("rotation", 0), min=-360, max=360, step=1, group="Posición", unit="°"),
         FieldSpec("opacity", "Opacidad", "number", 1, min=0, max=1, step=0.01, group="Apariencia"),
         FieldSpec("visible", "Visible", "boolean", True, group="Capa"),
         FieldSpec("locked", "Bloqueada", "boolean", False, group="Capa"),
@@ -43,14 +43,14 @@ def fill(color: str = "#7c5cff") -> tuple[FieldSpec, ...]:
 
 def stroke() -> tuple[FieldSpec, ...]:
     return (
-        FieldSpec("stroke_width", "Grosor", "number", 0, min=0, max=80, step=1, group="Borde"),
+        FieldSpec("stroke_width", "Grosor", "number", 0, min=0, max=80, step=1, group="Borde", unit="px"),
         FieldSpec("stroke_color", "Color", "color", "#ffffff", group="Borde"),
     )
 
 
 def radius(default: float = 0) -> FieldSpec:
     return FieldSpec("radius", "Redondeo", "number", default, min=0, max=2000, step=1, group="Apariencia",
-                     help="Radio de las esquinas en píxeles. Un valor muy alto da forma de píldora.")
+                     help="Radio de las esquinas en píxeles. Un valor muy alto da forma de píldora.", unit="px")
 
 
 def shadow() -> tuple[FieldSpec, ...]:
@@ -58,7 +58,7 @@ def shadow() -> tuple[FieldSpec, ...]:
     return (
         FieldSpec("shadow", "Sombra", "boolean", False, group="Sombra"),
         FieldSpec("shadow_color", "Color", "color", "rgba(0,0,0,0.45)", group="Sombra", when=("shadow", True)),
-        FieldSpec("shadow_blur", "Desenfoque", "number", 12, min=0, max=100, step=1, group="Sombra", when=("shadow", True)),
-        FieldSpec("shadow_x", "Desplazamiento X", "number", 0, min=-100, max=100, step=1, group="Sombra", when=("shadow", True)),
-        FieldSpec("shadow_y", "Desplazamiento Y", "number", 4, min=-100, max=100, step=1, group="Sombra", when=("shadow", True)),
+        FieldSpec("shadow_blur", "Desenfoque", "number", 12, min=0, max=100, step=1, group="Sombra", when=("shadow", True), unit="px"),
+        FieldSpec("shadow_x", "Desplazamiento X", "number", 0, min=-100, max=100, step=1, group="Sombra", when=("shadow", True), unit="px"),
+        FieldSpec("shadow_y", "Desplazamiento Y", "number", 4, min=-100, max=100, step=1, group="Sombra", when=("shadow", True), unit="px"),
     )

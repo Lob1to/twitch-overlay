@@ -11,7 +11,7 @@ design_templates.register(
             {"id": "bg", "type": "rect", "name": "Fondo", "x": 0, "y": 0, "width": 720, "height": 170, "radius": 32,
              "gradient": True, "fill": "#6c4cff", "fill_end": "#e84a9b", "fill_angle": 110,
              "shadow": True, "shadow_color": "rgba(20,10,60,0.45)", "shadow_blur": 24, "shadow_y": 8},
-            {"id": "glow", "type": "ellipse", "name": "Brillo", "x": 520, "y": -60, "width": 280, "height": 280,
+            {"id": "glow", "type": "ellipse", "name": "Brillo", "x": 480, "y": 12, "width": 220, "height": 146,
              "fill": "rgba(255,255,255,0.16)"},
             {"id": "kind", "type": "text", "name": "Tipo de evento", "x": 36, "y": 20, "width": 648, "height": 32,
              "text": "{kind_label}", "font_size": 22, "font_weight": "900", "color": "rgba(255,255,255,0.85)",

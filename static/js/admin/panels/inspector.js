@@ -1,4 +1,5 @@
 import { h, clear } from "../../core/dom.js";
+import { section } from "../../core/controls.js";
 
 const SAVE_DELAY_MS = 180;
 
@@ -83,18 +84,30 @@ export default {
         h("div", { class: "field field--inline" }, h("label", {}, "Visible en el overlay"), visible),
         h("div", { class: "row", style: { flexWrap: "wrap", marginTop: "8px" } }, ...actions, duplicate, remove));
 
-      // --- campos propios del tipo de widget, agrupados ---
-      let group = null;
+      // --- campos propios del tipo de widget, en secciones plegables por grupo ---
+      // Un campo con `when` solo se muestra mientras otro campo tenga cierto valor (p. ej. la tarjeta clásica solo sin diseño).
+      const sections = new Map();   // grupo -> { box, rows }
       for (const spec of type?.fields || []) {
         const module = editors.get(spec.kind);
         if (!module) { console.warn(`[inspector] no hay editor para campos "${spec.kind}"`); continue; }
-        if (spec.group !== group) { group = spec.group; root.append(h("div", { class: "group" }, group)); }
         const editor = module.render({ spec, value: widget.config[spec.key], ctx, onChange: (v) => save(id, { config: { [spec.key]: v } }) });
-        const label = h("label", {}, spec.label);
-        const row = h("div", { class: `field${module.inline ? " field--inline" : ""}` }, label, editor.el, spec.help && h("span", { class: "help" }, spec.help));
-        root.append(row);
-        controls.push({ key: spec.key, row, editor });
+        const row = h("div", { class: `field${module.inline ? " field--inline" : ""}` }, h("label", {}, spec.label), editor.el, spec.help && h("span", { class: "help" }, spec.help));
+        if (!sections.has(spec.group)) {
+          const body = h("div");
+          sections.set(spec.group, { box: section(spec.group, [body], { open: sections.size < 3 }), body, rows: [] });
+        }
+        const entry = sections.get(spec.group);
+        entry.body.append(row);
+        entry.rows.push(row);
+        controls.push({ key: spec.key, spec, row, editor, entry });
       }
+      sections.forEach(({ box }) => root.append(box));
+
+      const applyConditions = (config) => {
+        for (const c of controls) c.row.hidden = !!c.spec.when && config[c.spec.when.key] !== c.spec.when.value;
+        sections.forEach(({ box, rows }) => { box.hidden = rows.every((row) => row.hidden); });
+      };
+      applyConditions(widget.config);
 
       // Sincroniza los controles con el estado actual (p. ej. otro admin cambió algo), sin pisar lo que se está escribiendo.
       const refresh = () => {
@@ -108,6 +121,7 @@ export default {
         if (idle(zi.input)) zi.input.value = w.z_index;
         visible.checked = w.visible;
         for (const c of controls) if (idle(c.row)) c.editor.set?.(w.config[c.key]);
+        applyConditions(w.config);
       };
       return { id, root, refresh };
     }

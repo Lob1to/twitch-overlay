@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
-ALLOWED_FOLDERS = {"widgets", "admin/fields", "admin/panels"}
+ALLOWED_FOLDERS = {"widgets", "admin/fields", "admin/panels", "design/layers"}
 
 
 def build_router(static_dir: Path) -> APIRouter:

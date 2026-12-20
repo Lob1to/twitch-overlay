@@ -30,6 +30,7 @@ class FieldSpec:
     help: str = ""
     group: str = "General"
     when: tuple[str, Any] | None = None         # (otro_campo, valor): el campo solo se muestra/aplica si coincide
+    unit: str = ""                              # «px», «ms», «°»...: se muestra junto al número en el panel
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -37,6 +38,7 @@ class FieldSpec:
             "options": [{"value": v, "label": l} for v, l in self.options],
             "min": self.min, "max": self.max, "step": self.step, "help": self.help, "group": self.group,
             "when": {"key": self.when[0], "value": self.when[1]} if self.when else None,
+            "unit": self.unit,
         }
 
 

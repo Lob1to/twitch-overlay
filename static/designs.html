@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Overlay Studio · Editor de diseños</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/css/widgets.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+  <link rel="stylesheet" href="/static/css/designs.css">
+</head>
+<body class="editor">
+  <div id="editor-app">
+    <header id="ed-top" class="slot slot--top"></header>
+    <aside id="ed-left" class="slot ed-left">
+      <section class="panel"><header><h3>Diseños</h3></header><div id="ed-library" class="panel__body"></div></section>
+      <section class="panel panel--grow"><header><h3>Capas</h3></header><div id="ed-layers" class="panel__body"></div></section>
+    </aside>
+    <main id="canvas" class="ed-canvas" tabindex="-1"></main>
+    <aside id="ed-inspector" class="slot ed-right"></aside>
+    <div id="ed-hint">Arrastra para mover · Esquinas = tamaño · Punto superior = rotar · Espacio + arrastrar = desplazar · Ctrl + rueda = zoom · Alt = sin imanes</div>
+  </div>
+  <div id="toasts"></div>
+  <script type="module" src="/static/js/designs/main.js"></script>
+</body>
+</html>

@@ -14,11 +14,11 @@ MAX_LAYERS = 200
 
 # Ajustes del diseño en sí (no de una capa). Se validan y se dibujan en el editor igual que los campos de una capa.
 SETTINGS_FIELDS: tuple[FieldSpec, ...] = (
-    FieldSpec("width", "Ancho", "number", 640, min=40, max=1920, step=1, group="Lienzo"),
-    FieldSpec("height", "Alto", "number", 220, min=40, max=1080, step=1, group="Lienzo"),
+    FieldSpec("width", "Ancho", "number", 640, min=40, max=1920, step=1, group="Lienzo", unit="px"),
+    FieldSpec("height", "Alto", "number", 220, min=40, max=1080, step=1, group="Lienzo", unit="px"),
     FieldSpec("animation", "Animación", "select", "slide", group="Animación",
               options=(("slide", "Deslizar"), ("pop", "Pop"), ("fade", "Fundido"), ("none", "Ninguna"))),
-    FieldSpec("duration_ms", "Duración (ms)", "number", 5000, min=1000, max=60000, step=100, group="Animación"),
+    FieldSpec("duration_ms", "Duración (ms)", "number", 5000, min=1000, max=60000, step=100, group="Animación", unit="ms"),
     FieldSpec("sound", "Sonido", "audio", "", group="Sonido"),
     FieldSpec("volume", "Volumen", "number", 0.7, min=0, max=1, step=0.05, group="Sonido"),
 )

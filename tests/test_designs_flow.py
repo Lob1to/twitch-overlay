@@ -145,3 +145,18 @@ def test_design_http_requires_token_and_same_origin(secured):
     assert secured.post("/api/designs/import", files={"file": ("a.json", b"{}")}, headers=ok).status_code == 422
     assert secured.get("/api/designs/x/export", headers={**ok, **EVIL}).status_code == 403
     assert secured.post("/api/designs/import", files={"file": ("a.json", b"{}")}, headers={**ok, **EVIL}).status_code == 403
+
+
+# ---------------------------------------------------------------- frontend: el servidor lista los tipos de capa
+def test_ui_modules_lists_one_renderer_per_layer_type(client):
+    urls = client.get("/api/ui-modules/design/layers").json()
+    assert sorted(u.rsplit("/", 1)[1] for u in urls) == ["ellipse.js", "image.js", "rect.js", "text.js"]   # _common.js no es una capa
+
+
+def test_editor_page_is_served_and_fields_declare_their_unit(studio):
+    client, admin, _ = studio
+    page = client.get("/admin/designs")
+    assert page.status_code == 200 and "Editor de diseños" in page.text
+    fields = {f["key"]: f for t in admin.snapshot["layer_types"]["types"] if t["key"] == "text" for f in t["fields"]}
+    assert fields["width"]["unit"] == "px" and fields["rotation"]["unit"] == "°" and fields["font_size"]["unit"] == "px"
+    assert {f["key"]: f["unit"] for f in admin.snapshot["layer_types"]["settings"]}["duration_ms"] == "ms"

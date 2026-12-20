@@ -1,12 +1,17 @@
 import { Emitter } from "./emitter.js";
 
 /**
- * Estado del cliente (widgets, metas, catálogos), alimentado por los mensajes del servidor.
- * Eventos: "snapshot", "widget:created|updated|deleted", "goal:created|updated|deleted", "selection".
+ * Estado del cliente (widgets, metas, diseños, catálogos), alimentado por los mensajes del servidor.
+ * Eventos: "snapshot", "widget:created|updated|deleted", "goal:created|updated|deleted",
+ *          "design:created|updated|deleted", "selection".
  */
 export class Store extends Emitter {
   widgets = new Map();
   goals = new Map();
+  designs = new Map();
+  layerTypes = { types: [], settings: [] };   // solo el admin los recibe
+  designTemplates = [];
+  alertVariables = [];
   widgetTypes = [];
   eventKinds = [];
   metrics = [];
@@ -23,12 +28,19 @@ export class Store extends Emitter {
     client.on("goal.created", (g) => this.upsertGoal(g, "goal:created"));
     client.on("goal.updated", (g) => this.upsertGoal(g, "goal:updated"));
     client.on("goal.deleted", ({ id }) => this.removeGoal(id));
+    client.on("design.created", (d) => this.upsertDesign(d));
+    client.on("design.updated", (d) => this.upsertDesign(d));
+    client.on("design.deleted", ({ id }) => this.removeDesign(id));
   }
 
   applySnapshot(p) {
     this.snapshot = p;
     this.widgets = new Map((p.widgets || []).map((w) => [w.id, w]));
     this.goals = new Map((p.goals || []).map((g) => [g.id, g]));
+    this.designs = new Map((p.designs || []).map((d) => [d.id, d]));
+    this.layerTypes = p.layer_types || { types: [], settings: [] };
+    this.designTemplates = p.design_templates || [];
+    this.alertVariables = p.alert_variables || [];
     this.widgetTypes = p.widget_types || [];
     this.eventKinds = p.event_kinds || [];
     this.metrics = p.metrics || [];
@@ -67,6 +79,16 @@ export class Store extends Emitter {
 
   removeGoal(id) {
     if (this.goals.delete(id)) this.emit("goal:deleted", id);
+  }
+
+  upsertDesign(d) {
+    const existed = this.designs.has(d.id);
+    this.designs.set(d.id, d);
+    this.emit(existed ? "design:updated" : "design:created", d);
+  }
+
+  removeDesign(id) {
+    if (this.designs.delete(id)) this.emit("design:deleted", id);
   }
 
   select(id) {

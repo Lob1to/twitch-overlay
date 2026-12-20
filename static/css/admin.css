@@ -158,3 +158,34 @@ a.btn { color: var(--text); text-decoration: none; display: inline-block; }
 a.btn.btn--primary { color: #2b1f55; }
 .goal .row input[type=number] { width: 84px; flex: none; }
 .goal .row .btn { flex: none; }
+
+/* selector de diseño (campo «design») */
+.design-pick__preview { min-height: 40px; display: grid; place-items: center; padding: 8px; border-radius: 10px; border: 1px dashed var(--line); background: rgba(0,0,0,.18); }
+.brand { white-space: nowrap; }
+
+/* ---- piezas compartidas con el editor de diseños ---- */
+.ed-section { border-bottom: 1px solid var(--line); padding: 2px 0 6px; }
+.ed-section > summary { cursor: pointer; padding: 7px 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent2); font-weight: 800; list-style: none; display: flex; align-items: center; gap: 6px; }
+.ed-section > summary::before { content: "▸"; display: inline-block; transition: transform .15s; font-size: 10px; }
+.ed-section[open] > summary::before { transform: rotate(90deg); }
+.ed-section__body { padding-bottom: 4px; }
+.numbox { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.numbox:focus-within { border-color: var(--accent); }
+.numbox__label { padding: 0 8px; color: var(--muted); font-size: 11px; font-weight: 800; cursor: ew-resize; user-select: none; align-self: stretch; display: grid; place-items: center; background: rgba(255,255,255,.03); touch-action: none; }
+.numbox input { border: 0; background: transparent; padding: 6px 4px; min-width: 0; width: 100%; }
+.numbox__suffix { padding-right: 8px; color: var(--muted); font-size: 12px; }
+
+.thumb { position: relative; overflow: hidden; border-radius: 6px; flex: none; background-color: #2a6b6b; }
+.thumb--blank { width: 200px; height: 110px; display: grid; place-items: center; font-size: 30px; border: 2px dashed var(--line); background: var(--bg); color: var(--muted); }
+.thumb .sk-design { pointer-events: none; }
+
+/* número: deslizador + caja con unidad; color: muestra + texto + transparencia */
+.numfield { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; align-items: center; }
+.numfield--solo { grid-template-columns: 112px; }
+.numfield__box { display: flex; align-items: center; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding-right: 8px; color: var(--muted); font-size: 12px; }
+.numfield__box:focus-within { border-color: var(--accent); }
+.numfield__box input { border: 0; background: transparent; min-width: 0; padding: 6px 4px 6px 9px; color: var(--text); font-size: 13px; }
+.colorfield { display: grid; grid-template-columns: auto minmax(0, 1fr) 76px; gap: 8px; align-items: center; }
+.swatch__picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.colorfield .swatch { cursor: pointer; }
+.colorfield__alpha { padding-right: 6px; }
