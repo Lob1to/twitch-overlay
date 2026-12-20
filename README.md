@@ -101,6 +101,7 @@ streamkit/
 ├── twitch/            OAuth + EventSub → traduce a StreamEvent        ← catálogo: 1 archivo por evento
 ├── goals/             metas y sus métricas (bits, subs, follows)       ← 1 archivo por métrica
 ├── widgets/           piezas colocables en el escenario 1920×1080      ← 1 archivo por tipo de widget
+├── designs/           diseños de alerta (lienzo + capas), export/import ← 1 archivo por tipo de capa y por plantilla
 ├── alerts/            decide qué alerta se dispara con cada evento
 ├── assets/            iconos incluidos y archivos subidos
 ├── realtime/          WebSockets: hub, comandos, snapshots, proyecciones, registro de depuración
@@ -139,6 +140,7 @@ Al conectar, ambos reciben `state.snapshot` con el estado completo.
 | `state.snapshot` | `widget.create` `widget.update` `widget.move` `widget.delete` |
 | `widget.created/updated/deleted` | `goal.create` `goal.update` `goal.add` `goal.reset` `goal.delete` |
 | `goal.created/updated/deleted` | `event.simulate` |
+| `design.created/updated/deleted` | `design.create` `design.update` `design.delete` `design.duplicate` |
 | `alert.play` | `alert.test` |
 | `twitch.status`, `stream.event`, `debug.event` (solo admin) | `twitch.reconnect` `twitch.disconnect` |
 
@@ -154,6 +156,14 @@ Mientras arrastras un widget se envía `widget.move` con `commit:false` (se ve a
    `{ type, create({ widget, store, bus, mode }) → { el, update(widget), destroy() }, actions? }`.
    `mode` es `"overlay"` o `"admin"`; `bus` emite `alert.play`; `store.goals` tiene las metas. Para el estilo de tarjeta usa `buildCard()` / `applyCardStyle()` de `stage/card.js`.
 3. Reinicia. Aparece en **Agregar widget** (con sus `Preset` si definiste).
+
+### Un tipo de capa nuevo para los diseños (p. ej. «línea»)
+1. **Backend:** `streamkit/designs/layers/linea.py` con `layer_types.register(LayerType(...))`; combina los bloques de
+   `designs/domain/layer_fields.py` (`geometry`, `fill`, `stroke`, `shadow`) con sus campos propios. Eso valida y genera el panel de propiedades.
+2. **Frontend:** `static/js/design/layers/linea.js` exportando `{ type, create(layer) → { el, update(layer, vars) } }`.
+
+### Una plantilla de diseño nueva
+`streamkit/designs/templates/mi_plantilla.py` con `design_templates.register(DesignTemplate(...))` (capas de abajo hacia arriba). Aparece sola en «Nuevo».
 
 ### Una métrica de meta nueva (p. ej. «raids»)
 `streamkit/goals/domain/metrics/raids.py`:

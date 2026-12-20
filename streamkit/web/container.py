@@ -29,6 +29,7 @@ MODULES = (
     "streamkit.twitch.module",
     "streamkit.assets.module",
     "streamkit.widgets.module",
+    "streamkit.designs.module",
     "streamkit.goals.module",
     "streamkit.alerts.module",
 )

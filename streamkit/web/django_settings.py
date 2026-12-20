@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Una app de Django por contexto: el modelo ORM vive junto a su contexto, en infrastructure/.
     "streamkit.widgets.infrastructure.django_app.apps.WidgetsStoreConfig",
+    "streamkit.designs.infrastructure.django_app.apps.DesignsStoreConfig",
     "streamkit.goals.infrastructure.django_app.apps.GoalsStoreConfig",
     "streamkit.twitch.infrastructure.django_app.apps.TwitchStoreConfig",
 ]

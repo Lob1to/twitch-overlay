@@ -34,6 +34,11 @@ class AssetStorage:
         (self.uploads_dir / name).write_bytes(data)
         return self._item(name, "/media", ALLOWED[ext])
 
+    def read(self, name: str) -> bytes | None:
+        """Contenido de un archivo subido, o None si no existe."""
+        path = self.uploads_dir / Path(name).name
+        return path.read_bytes() if path.is_file() else None
+
     def delete(self, name: str) -> None:
         path = self.uploads_dir / Path(name).name   # .name evita rutas con ../
         if not path.is_file():

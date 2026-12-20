@@ -23,6 +23,7 @@ def setup(c) -> None:
     c.provide("widgets.repo", repo)
     c.provide("widgets.queries", queries)
     c.provide("widgets.create", create)
+    c.provide("widgets.update", update)
     realtime.register(c, create=create, update=update, move=move, delete=delete, queries=queries)
 
 
