@@ -1,16 +1,8 @@
 import { applyBox, applyShadow, newLayerElement } from "./_common.js";
 import { renderTemplate } from "../../core/template.js";
+import { ALIGN, VALIGN, isSingleLine, typographyStyle } from "./_text-style.js";
 
-const FONTS = {
-  nunito: "Nunito, 'Segoe UI', system-ui, sans-serif",
-  sans: "system-ui, 'Segoe UI', Arial, sans-serif",
-  serif: "Georgia, 'Times New Roman', serif",
-  mono: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
-  display: "Impact, 'Arial Black', 'Segoe UI', sans-serif",
-};
 const MIN_SIZE = 6;
-const ALIGN = { left: "flex-start", center: "center", right: "flex-end" };
-const VALIGN = { top: "flex-start", middle: "center", bottom: "flex-end" };
 
 /** Mayor tamaño de letra (hasta `max`) con el que el texto cabe en la caja. Búsqueda binaria: pocas mediciones. */
 function largestFit(box, inner, max, fits) {
@@ -33,6 +25,18 @@ export default {
     inner.className = "sk-text";
     el.append(inner);
     let last = null;
+    let waiting = 0;
+
+    /** Si todavía no está en la página (miniaturas, overlay que se monta después), mide en cuanto aparezca. */
+    function refitWhenAttached(tries = 60) {
+      if (waiting || !last) return;
+      const tick = () => {
+        waiting = 0;
+        if (el.isConnected) return paint(last.layer, last.vars);
+        if (--tries > 0) waiting = requestAnimationFrame(tick);
+      };
+      waiting = requestAnimationFrame(tick);
+    }
 
     function paint(layer, vars) {
       applyBox(el, layer);
@@ -42,20 +46,8 @@ export default {
       el.style.justifyContent = ALIGN[layer.align];
 
       inner.textContent = renderTemplate(layer.text, vars);
-      Object.assign(inner.style, {
-        textAlign: layer.align,
-        fontFamily: FONTS[layer.font] || FONTS.nunito,
-        fontWeight: layer.font_weight,
-        fontStyle: layer.italic ? "italic" : "normal",
-        color: layer.color,
-        lineHeight: String(layer.line_height),
-        letterSpacing: `${layer.letter_spacing}px`,
-        textTransform: layer.uppercase ? "uppercase" : "none",
-        webkitTextStroke: layer.outline_width > 0 ? `${layer.outline_width}px ${layer.outline_color}` : "0",
-        paintOrder: "stroke fill",
-      });
-      // Una caja que solo da para una o dos líneas se trata como «una línea»: el nombre se achica en vez de partirse.
-      const oneLine = layer.height < layer.font_size * layer.line_height * 1.9;
+      Object.assign(inner.style, typographyStyle(layer));
+      const oneLine = isSingleLine(layer);
       inner.style.whiteSpace = oneLine ? "nowrap" : "pre-wrap";
       inner.style.width = oneLine ? "auto" : "100%";
       inner.style.maxWidth = "none";
@@ -66,6 +58,7 @@ export default {
       } else {
         inner.style.fontSize = `${layer.font_size}px`;
       }
+      if (!el.isConnected && layer.overflow === "shrink") refitWhenAttached();
     }
 
     return {

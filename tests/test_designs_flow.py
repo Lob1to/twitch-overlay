@@ -160,3 +160,13 @@ def test_editor_page_is_served_and_fields_declare_their_unit(studio):
     fields = {f["key"]: f for t in admin.snapshot["layer_types"]["types"] if t["key"] == "text" for f in t["fields"]}
     assert fields["width"]["unit"] == "px" and fields["rotation"]["unit"] == "°" and fields["font_size"]["unit"] == "px"
     assert {f["key"]: f["unit"] for f in admin.snapshot["layer_types"]["settings"]}["duration_ms"] == "ms"
+
+
+def test_size_fields_offer_s_m_l_presets_to_the_panel(studio):
+    _, admin, _ = studio
+    alert = next(t for t in admin.snapshot["widget_types"] if t["key"] == "alert")
+    icon = next(f for f in alert["fields"] if f["key"] == "icon_size")
+    assert [p["label"] for p in icon["presets"]] == ["S", "M", "L", "XL"]
+    assert all(icon["min"] <= p["value"] <= icon["max"] for p in icon["presets"])      # un atajo nunca se sale del rango
+    text = next(t for t in admin.snapshot["layer_types"]["types"] if t["key"] == "text")
+    assert next(f for f in text["fields"] if f["key"] == "font_size")["presets"]

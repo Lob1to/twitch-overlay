@@ -11,6 +11,7 @@ import { mountTopbar } from "./topbar.js";
 import { mountLibrary } from "./library.js";
 import { mountLayersPanel } from "./layers-panel.js";
 import { mountInspector } from "./inspector.js";
+import { mountTextEditing } from "./text-editing.js";
 import { imageLayerOverrides, uploadImage } from "./image-tools.js";
 import { openGallery } from "../admin/gallery.js";
 
@@ -47,7 +48,7 @@ mountLibrary(document.getElementById("ed-library"), { state, store, send, toast,
 mountLayersPanel(document.getElementById("ed-layers"), { state, store, toast });
 const inspector = mountInspector(document.getElementById("ed-inspector"), { state, store, editors, ctx, dialogs });
 
-canvas.on("edit-text", () => inspector.focusField("text"));
+mountTextEditing({ canvas, state });
 canvas.on("edit-image", async (id) => {
   const src = await openGallery({ kind: "image", toast });
   if (src) state.patchLayer(id, { src });

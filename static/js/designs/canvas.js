@@ -1,6 +1,7 @@
 import { h } from "../core/dom.js";
 import { Emitter } from "../core/emitter.js";
 import { createDesignView } from "../design/design-view.js";
+import { scalesTypography, scaledTypography } from "./resize-text.js";
 
 const MIN_ZOOM = 0.1, MAX_ZOOM = 4, MIN_SIZE = 4, SNAP_PX = 6, ROTATE_STEP = 15;
 const HANDLES = [
@@ -147,6 +148,7 @@ export class Canvas extends Emitter {
   }
 
   #pointerDown(e) {
+    if (e.target.closest?.(".ed-textedit")) return;     // se está escribiendo sobre el lienzo: el clic es del cursor de texto
     if (!this.design || (e.button !== 0 && e.button !== 1)) return;
     const handle = e.target.closest?.("[data-handle]")?.dataset.handle;
     if (e.button === 1 || this.#spaceDown) return this.#startPan(e);
@@ -160,6 +162,7 @@ export class Canvas extends Emitter {
   }
 
   #doubleClick(e) {
+    if (e.target.closest?.(".ed-textedit")) return;     // doble clic dentro del texto = seleccionar palabra
     const hit = this.design && this.#hit(this.#point(e));
     if (hit?.type === "text") this.emit("edit-text", hit.id);
     else if (hit?.type === "image") this.emit("edit-image", hit.id);
@@ -240,7 +243,8 @@ export class Canvas extends Emitter {
       // el movimiento del puntero se pasa al eje de la capa (puede estar rotada)
       const dx = wx * cos + wy * sin, dy = -wx * sin + wy * cos;
       let w = layer.width + handle.sx * dx, hh = layer.height + handle.sy * dy;
-      if (handle.sx && handle.sy && ev.shiftKey) {     // Shift en una esquina = mantener proporción
+      const scalesText = scalesTypography(layer, handle);
+      if (handle.sx && handle.sy && (ev.shiftKey || scalesText)) {     // esquina + Shift (o texto) = mantener proporción
         const k = Math.max(w / layer.width, hh / layer.height);
         w = layer.width * k; hh = layer.height * k;
       }
@@ -250,7 +254,9 @@ export class Canvas extends Emitter {
       // el borde opuesto queda fijo: el centro se desplaza la mitad del movimiento, en coordenadas del diseño
       const cx = layer.x + layer.width / 2 + (edgeX / 2) * cos - (edgeY / 2) * sin;
       const cy = layer.y + layer.height / 2 + (edgeX / 2) * sin + (edgeY / 2) * cos;
-      this.state.patchLayer(layer.id, { width: round(w), height: round(hh), x: round(cx - w / 2), y: round(cy - hh / 2) }, key);
+      const patch = { width: round(w), height: round(hh), x: round(cx - w / 2), y: round(cy - hh / 2) };
+      if (scalesText) Object.assign(patch, scaledTypography(layer, w / layer.width));   // la letra crece con la caja
+      this.state.patchLayer(layer.id, patch, key);
     });
   }
 

@@ -51,6 +51,14 @@ a.brand { color: inherit; text-decoration: none; }
 .ed-sel.is-locked { outline-style: dashed; }
 .ed-sel.is-locked .ed-handle, .ed-sel.is-locked .ed-rotate { display: none; }
 
+/* ---- edición de texto sobre el lienzo ---- */
+.sk-layer.is-editing .sk-text { visibility: hidden; }
+.ed-textedit { position: absolute; display: flex; box-sizing: border-box; user-select: text; -webkit-user-select: text; cursor: text;
+  outline: calc(2px * var(--z)) solid #7c5cff; background: rgba(124,92,255,.12); z-index: 5; }
+.ed-textedit__input { flex: none; min-width: 2px; min-height: 1em; max-width: none; outline: none; overflow-wrap: anywhere; }
+.ed-textedit::after { content: "Escribiendo · Esc para terminar"; position: absolute; left: 0; top: calc(100% + 6px * var(--z)); white-space: nowrap; pointer-events: none;
+  font: 700 calc(11px * var(--z)) system-ui, sans-serif; color: #fff; background: #7c5cff; padding: calc(2px * var(--z)) calc(7px * var(--z)); border-radius: calc(5px * var(--z)); }
+
 /* ---- lista de diseños ---- */
 .ed-addbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .ed-designs, .ed-layers { display: grid; gap: 4px; }

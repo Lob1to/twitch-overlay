@@ -84,8 +84,9 @@ export class EditorState extends Emitter {
     for (const field of spec.fields) layer[field.key] = field.default;
     const same = this.design.layers.filter((l) => l.type === type).length + 1;
     Object.assign(layer, { name: `${spec.label} ${same}` }, overrides);
-    layer.x ??= Math.round((this.design.width - layer.width) / 2);
-    layer.y ??= Math.round((this.design.height - layer.height) / 2);
+    // la capa nueva aparece centrada, salvo que quien la crea indique dónde (p. ej. al soltar una imagen en el lienzo)
+    if (overrides.x === undefined) layer.x = Math.round((this.design.width - layer.width) / 2);
+    if (overrides.y === undefined) layer.y = Math.round((this.design.height - layer.height) / 2);
     this.mutate((d) => d.layers.push(layer));
     this.select(layer.id);
     return layer;

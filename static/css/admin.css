@@ -189,3 +189,10 @@ a.btn.btn--primary { color: #2b1f55; }
 .swatch__picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .colorfield .swatch { cursor: pointer; }
 .colorfield__alpha { padding-right: 6px; }
+
+/* ---- atajos de tamaño (S / M / L) ---- */
+.numfield-wrap { display: grid; gap: 6px; }
+.chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.chip-btn { padding: 3px 11px; font-size: 12px; font-weight: 800; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); cursor: pointer; }
+.chip-btn:hover { border-color: var(--accent); color: var(--text); }
+.chip-btn.is-on { background: var(--accent); border-color: var(--accent); color: #2b1f55; }

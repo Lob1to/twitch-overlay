@@ -40,9 +40,10 @@ export function createDesignView({ mode = "overlay" } = {}) {
         entry = { type: layer.type, key: "", instance: type.create(layer, ctx) };
         live.set(layer.id, entry);
       }
+      // Primero se coloca en la página y después se dibuja: el texto «reducir» mide su caja y un elemento suelto mide 0.
+      if (el.children[index] !== entry.instance.el) el.insertBefore(entry.instance.el, el.children[index] || null);
       const key = JSON.stringify(layer) + varsKey;
       if (key !== entry.key) { entry.key = key; entry.instance.update(layer, vars, ctx); }
-      if (el.children[index] !== entry.instance.el) el.insertBefore(entry.instance.el, el.children[index] || null);
     });
     for (const [id, entry] of live) {
       if (!seen.has(id)) { entry.instance.el.remove(); live.delete(id); }

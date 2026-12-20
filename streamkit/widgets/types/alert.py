@@ -37,8 +37,8 @@ widget_types.register(
             FieldSpec("panel_bg", "Fondo del mensaje", "color", "#25284d", group="Colores", when=CLASSIC),
             FieldSpec("panel_text", "Texto del mensaje", "color", "#ffffff", group="Colores", when=CLASSIC),
             FieldSpec("icon_bg", "Fondo del icono", "color", "#25284d", group="Colores", when=CLASSIC),
-            FieldSpec("font_size", "Tamaño de texto", "number", 18, min=10, max=60, step=1, group="Estilo", when=CLASSIC, unit="px"),
-            FieldSpec("icon_size", "Tamaño del icono", "number", 104, min=40, max=300, step=2, group="Estilo", when=CLASSIC, unit="px"),
+            FieldSpec("font_size", "Tamaño de texto", "number", 18, min=10, max=60, step=1, group="Tamaños", presets=((14, "S"), (18, "M"), (24, "L"), (32, "XL")), when=CLASSIC, unit="px"),
+            FieldSpec("icon_size", "Tamaño del icono", "number", 104, min=40, max=300, step=2, group="Tamaños", presets=((64, "S"), (104, "M"), (144, "L"), (200, "XL")), when=CLASSIC, unit="px"),
         ),
         presets=(
             Preset("subs", "Alerta de subs", "Alerta de subs",

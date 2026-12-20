@@ -1,5 +1,7 @@
 import { h, clear } from "../../core/dom.js";
-import { section } from "../../core/controls.js";
+import { numberBox, section } from "../../core/controls.js";
+
+const SCALE_PRESETS = [[0.5, "50%"], [0.75, "75%"], [1, "100%"], [1.5, "150%"], [2, "200%"]];
 
 const SAVE_DELAY_MS = 180;
 
@@ -45,12 +47,6 @@ export default {
     }
 
     // ---------- construcción del formulario ----------
-    function numberInput(label, value, onInput, attrs = {}) {
-      const input = h("input", { type: "number", step: "any", value, ...attrs });
-      input.addEventListener("input", () => { const n = parseFloat(input.value); if (!Number.isNaN(n)) onInput(n); });
-      return { input, el: h("label", {}, label, input) };
-    }
-
     function build(widget) {
       const type = store.typeOf(widget);
       const def = registry.get(widget.type);
@@ -60,10 +56,12 @@ export default {
       // --- cabecera: nombre, posición, escala, capa ---
       const name = h("input", { type: "text", value: widget.name });
       name.addEventListener("input", () => name.value.trim() && save(id, { name: name.value }));
-      const px = numberInput("X", widget.x, (n) => save(id, { x: n }));
-      const py = numberInput("Y", widget.y, (n) => save(id, { y: n }));
-      const sc = numberInput("Escala", widget.scale, (n) => save(id, { scale: n }), { min: 0.1, max: 6, step: 0.05 });
-      const zi = numberInput("Capa", widget.z_index, (n) => save(id, { z_index: n }), { step: 1 });
+      const px = numberBox({ label: "X", value: widget.x, step: 1, suffix: "px", onChange: (n) => save(id, { x: n }) });
+      const py = numberBox({ label: "Y", value: widget.y, step: 1, suffix: "px", onChange: (n) => save(id, { y: n }) });
+      const sc = numberBox({ label: "Escala", value: widget.scale, min: 0.1, max: 6, step: 0.05, onChange: (n) => save(id, { scale: n }) });
+      const zi = numberBox({ label: "Capa", value: widget.z_index, step: 1, onChange: (n) => save(id, { z_index: n }) });
+      const scaleChips = SCALE_PRESETS.map(([value, label]) =>
+        h("button", { class: "chip-btn", type: "button", onclick: () => { sc.set(value); sc.input.value = value; save(id, { scale: value }); } }, label));
       const visible = h("input", { type: "checkbox", checked: widget.visible, onchange: () => save(id, { visible: visible.checked }) });
 
       const actions = (def?.actions || []).map((a) =>
@@ -80,7 +78,9 @@ export default {
 
       const root = h("div", {},
         h("div", { class: "field" }, h("label", {}, `${type?.label || widget.type}`), name),
-        h("div", { class: "pos" }, px.el, py.el, sc.el, zi.el),
+        h("div", { class: "pos" }, px.el, py.el),
+        h("div", { class: "field" }, h("label", {}, "Tamaño del widget"), h("div", { class: "pos" }, sc.el, zi.el), h("div", { class: "chip-row" }, scaleChips),
+          h("span", { class: "help" }, "Escala: agranda o achica todo el widget. Capa: cuál queda por encima. Arrastra la letra de cada caja para ajustar.")),
         h("div", { class: "field field--inline" }, h("label", {}, "Visible en el overlay"), visible),
         h("div", { class: "row", style: { flexWrap: "wrap", marginTop: "8px" } }, ...actions, duplicate, remove));
 
@@ -115,10 +115,7 @@ export default {
         if (!w) return;
         const idle = (node) => !node.contains(document.activeElement);
         if (idle(name)) name.value = w.name;
-        if (idle(px.input)) px.input.value = w.x;
-        if (idle(py.input)) py.input.value = w.y;
-        if (idle(sc.input)) sc.input.value = w.scale;
-        if (idle(zi.input)) zi.input.value = w.z_index;
+        px.set(w.x); py.set(w.y); sc.set(w.scale); zi.set(w.z_index);
         visible.checked = w.visible;
         for (const c of controls) if (idle(c.row)) c.editor.set?.(w.config[c.key]);
         applyConditions(w.config);
