@@ -5,7 +5,7 @@ const SAVE_DELAY_MS = 180;
 export default {
   id: "inspector", title: "Propiedades", slot: "right", order: 10,
   mount(el, ctx) {
-    const { store, registry, editors, send, toast } = ctx;
+    const { store, registry, editors, send, toast, dialogs } = ctx;
     const pending = new Map();   // widget id -> { patch, prev, timer }
     let form = null;             // { id, controls: [{key, row, editor}], props: {...} }
 
@@ -72,9 +72,9 @@ export default {
         const copy = await send("widget.create", { type: w.type, name: `${w.name} (copia)`, x: w.x + 30, y: w.y + 30, config: w.config });
         if (copy) store.select(copy.id);
       } }, "Duplicar");
-      const remove = h("button", { class: "btn btn--danger", type: "button", onclick: () => {
+      const remove = h("button", { class: "btn btn--danger", type: "button", onclick: async () => {
         const w = store.widgets.get(id);
-        if (confirm(`¿Eliminar el widget «${w.name}»?`)) send("widget.delete", { id });
+        if (w && await dialogs.confirm("Eliminar widget", `¿Quieres eliminar «${w.name}»?`, { danger: true, confirmLabel: "Eliminar" })) send("widget.delete", { id });
       } }, "Eliminar");
 
       const root = h("div", {},

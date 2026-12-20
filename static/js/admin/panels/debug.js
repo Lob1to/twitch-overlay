@@ -11,9 +11,18 @@ export default {
     let paused = false;
     const pause = h("button", { class: "btn btn--small", type: "button", onclick: () => { paused = !paused; pause.textContent = paused ? "▶ Reanudar" : "⏸ Pausar"; } }, "⏸ Pausar");
     const clearBtn = h("button", { class: "btn btn--small", type: "button", onclick: () => { entries.length = 0; render(); } }, "Limpiar");
-    header.append(h("div", { class: "row" }, filter, pause, clearBtn));
+    const controls = h("div", { class: "row", hidden: true }, filter, pause, clearBtn);
+    const toggle = h("button", { class: "btn btn--small", type: "button", "aria-expanded": "false", onclick: () => {
+      const visible = log.hidden;
+      log.hidden = !visible;
+      controls.hidden = !visible;
+      toggle.textContent = visible ? "Ocultar registro" : "Mostrar registro";
+      toggle.setAttribute("aria-expanded", String(visible));
+      if (visible) render();
+    } }, "Mostrar registro");
+    header.append(h("div", { class: "row" }, toggle, controls));
 
-    const log = h("div", { class: "log" });
+    const log = h("div", { class: "log", hidden: true });
     el.append(log);
     const entries = [];   // más nuevo primero
 

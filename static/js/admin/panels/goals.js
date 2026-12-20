@@ -2,7 +2,7 @@ import { h, clear } from "../../core/dom.js";
 
 export default {
   id: "goals", title: "Metas", slot: "left", order: 20,
-  mount(el, { store, send }) {
+  mount(el, { store, send, dialogs }) {
     const list = h("div", { class: "stack" });
     const rows = new Map();   // id -> { el, update(goal) }
 
@@ -25,8 +25,8 @@ export default {
           delta,
           h("button", { class: "btn btn--small", type: "button", onclick: () => send("goal.add", { id: goal.id, amount: Math.abs(Number(delta.value) || 0) }) }, "+"),
           h("span", { class: "spacer" }),
-          h("button", { class: "btn btn--small", type: "button", onclick: () => confirm("¿Reiniciar el contador a 0?") && send("goal.reset", { id: goal.id }) }, "Reiniciar"),
-          h("button", { class: "btn btn--small btn--danger", type: "button", title: "Eliminar meta", onclick: () => confirm(`¿Eliminar la meta «${goal.name}»?`) && send("goal.delete", { id: goal.id }) }, "🗑")));
+          h("button", { class: "btn btn--small", type: "button", onclick: async () => { if (await dialogs.confirm("Reiniciar meta", "El contador volverá a 0.")) send("goal.reset", { id: goal.id }); } }, "Reiniciar"),
+          h("button", { class: "btn btn--small btn--danger", type: "button", title: "Eliminar meta", onclick: async () => { if (await dialogs.confirm("Eliminar meta", `¿Quieres eliminar «${goal.name}»?`, { danger: true, confirmLabel: "Eliminar" })) send("goal.delete", { id: goal.id }); } }, "🗑")));
       const update = (g) => {
         goal = g;
         name.textContent = g.name;

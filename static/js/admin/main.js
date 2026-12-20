@@ -9,6 +9,7 @@ import { h } from "../core/dom.js";
 import { Stage } from "../stage/stage.js";
 import { loadWidgetRegistry } from "../stage/registry.js";
 import { attachStageEditor } from "./stage-editor.js";
+import { createDialogs } from "./dialogs.js";
 
 const client = new SocketClient("/ws/admin", { token: adminToken() });
 const store = new Store();
@@ -17,6 +18,7 @@ store.attach(client);
 client.on("alert.play", (alert) => bus.emit("alert.play", alert));
 
 const toast = createToaster(document.getElementById("toasts"));
+const dialogs = createDialogs();
 
 /** Envía un comando; si falla avisa con un aviso y devuelve null (nunca lanza). */
 async function send(type, payload = {}) {
@@ -30,7 +32,7 @@ const [registry, fieldModules, panelModules] = await Promise.all([
 const editors = new Map(fieldModules.filter((m) => m.kind).map((m) => [m.kind, m]));
 
 const stage = new Stage(document.getElementById("viewport"), { store, bus, registry, mode: "admin" });
-const ctx = { client, store, bus, stage, registry, editors, send, toast };
+const ctx = { client, store, bus, stage, registry, editors, send, toast, dialogs };
 attachStageEditor(ctx, document.getElementById("viewport"));
 
 // ---- paneles: cada módulo declara { id, title, slot, order, mount(el, ctx) } ----
@@ -44,8 +46,8 @@ for (const panel of panelModules.sort((a, b) => (a.order ?? 50) - (b.order ?? 50
   try { panel.mount(body, ctx); } catch (err) { console.error(`[admin] panel "${panel.id}"`, err); body.textContent = "⚠ error al cargar este panel"; }
 }
 
-client.on("unauthorized", () => {
-  const token = prompt("Token de admin (ADMIN_TOKEN del archivo .env):");
+client.on("unauthorized", async () => {
+  const token = await dialogs.prompt("Acceso de administrador", "", "Token de admin (ADMIN_TOKEN del archivo .env):");
   if (token) { localStorage.setItem(TOKEN_KEY, token); location.reload(); }
   else toast("Falta el token de admin. Recarga la página para volver a intentarlo.", "error");
 });

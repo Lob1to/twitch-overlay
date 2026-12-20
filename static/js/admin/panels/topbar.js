@@ -12,7 +12,7 @@ const LABELS = {
 
 export default {
   id: "topbar", slot: "top", order: 0,
-  mount(el, { client, store, send, toast }) {
+  mount(el, { client, store, send, toast, dialogs }) {
     const conn = h("span", { class: "chip" });
     const twitch = h("span", { class: "chip" });
     const actions = h("span", { class: "row" });
@@ -34,9 +34,11 @@ export default {
           ? h("a", { class: "btn btn--small btn--primary", href: loginUrl }, s.login ? "Cambiar cuenta" : "Conectar Twitch")
           : h("span", { class: "muted" }, "Falta TWITCH_CLIENT_ID/SECRET en .env"),
         s.login && h("button", { class: "btn btn--small", type: "button", onclick: () => send("twitch.reconnect") }, "Reconectar"),
-        s.login && h("button", { class: "btn btn--small btn--danger", type: "button", onclick: async () => {
-          if (confirm("¿Desconectar y olvidar la cuenta de Twitch?")) await send("twitch.disconnect");
-        } }, "Desconectar"),
+        s.login && h("button", {
+          class: "btn btn--small btn--danger", type: "button", onclick: async () => {
+            if (await dialogs.confirm("Desconectar Twitch", "Se olvidará la cuenta conectada.", { danger: true, confirmLabel: "Desconectar" })) await send("twitch.disconnect");
+          }
+        }, "Desconectar"),
       );
     }
 
@@ -44,7 +46,7 @@ export default {
       const key = store.meta.overlay_key;
       const url = `${location.origin}/overlay${key ? `?key=${encodeURIComponent(key)}` : ""}`;
       try { await navigator.clipboard.writeText(url); toast("URL del overlay copiada", "ok"); }
-      catch { prompt("Copia esta URL:", url); }
+      catch { await dialogs.prompt("URL del overlay", url, "Copia esta dirección para usarla en OBS."); }
     };
 
     el.append(

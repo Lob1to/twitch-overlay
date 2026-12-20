@@ -6,16 +6,16 @@ const GRID = 10;
 const snap = (n) => Math.round(n / GRID) * GRID;
 const round1 = (n) => Math.round(n * 10) / 10;
 
-export function attachStageEditor({ store, client, stage, send }, viewport) {
+export function attachStageEditor({ store, client, stage, send, dialogs }, viewport) {
   const menu = h("div", { class: "stage-context-menu", role: "menu", hidden: true });
   document.body.append(menu);
   let clickTimer = null;
-  const rename = (id) => {
+  const rename = async (id) => {
     const widget = store.widgets.get(id);
     if (!widget) return;
     const key = store.typeOf(widget)?.fields?.some((field) => field.key === "title") ? "title"
       : store.typeOf(widget)?.fields?.some((field) => field.key === "title_template") ? "title_template" : null;
-    const value = prompt(key ? "Título visible" : "Nombre del widget", key ? widget.config[key] : widget.name);
+    const value = await dialogs.prompt(key ? "Editar título" : "Renombrar widget", key ? widget.config[key] : widget.name);
     if (!value?.trim()) return;
     if (key) send("widget.update", { id, config: { [key]: value.trim() } });
     else send("widget.update", { id, name: value.trim() });
@@ -33,9 +33,9 @@ export function attachStageEditor({ store, client, stage, send }, viewport) {
     const copy = await send("widget.create", { type: w.type, name: `${w.name} (copia)`, x: w.x + 30, y: w.y + 30, config: w.config });
     if (copy) store.select(copy.id);
   };
-  const remove = (id) => {
+  const remove = async (id) => {
     const w = store.widgets.get(id);
-    if (w && confirm(`¿Eliminar el widget «${w.name}»?`)) send("widget.delete", { id });
+    if (w && await dialogs.confirm("Eliminar widget", `¿Quieres eliminar «${w.name}»?`, { danger: true, confirmLabel: "Eliminar" })) send("widget.delete", { id });
   };
   const hideMenu = () => { menu.hidden = true; menu.replaceChildren(); };
   const showMenu = (id, x, y) => {
